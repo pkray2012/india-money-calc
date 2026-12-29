@@ -1,0 +1,70 @@
+{
+  "name": "india-money-calc",
+  "version": "0.1.0",
+  "description": "Indian personal finance calculators in TypeScript: EMI, income tax (new and old regime), SIP, FD, PPF, EPF, NPS, HRA, gratuity, capital gains and more.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Pradipta Ray",
+  "keywords": [
+    "india",
+    "finance",
+    "calculator",
+    "emi",
+    "income-tax",
+    "sip",
+    "fd",
+    "ppf",
+    "epf",
+    "nps",
+    "gst",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./calc/*": {
+      "types": "./dist/calc/*.d.ts",
+      "import": "./dist/calc/*.js"
+    },
+    "./rules": {
+      "types": "./dist/rules/index.d.ts",
+      "import": "./dist/rules/index.js"
+    },
+    "./rules/*": {
+      "types": "./dist/rules/*.d.ts",
+      "import": "./dist/rules/*.js"
+    },
+    "./format": {
+      "types": "./dist/format.d.ts",
+      "import": "./dist/format.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:bot": "node --test tests/bot/bot.test.cjs",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.6",
+    "typescript": "^5",
+    "vitest": "^5.0.1"
+  }
+}
