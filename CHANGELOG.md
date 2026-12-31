@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Harden term insurance inputs against non-finite values and cover age-tier edge cases.
+
 ## 0.1.0 (2026-12-29)
 
 - Initial release: the Indian personal finance calculation engine extracted into a standalone library.

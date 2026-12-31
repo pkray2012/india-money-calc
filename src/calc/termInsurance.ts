@@ -28,9 +28,14 @@ export interface TermInsuranceResult {
 }
 
 export function calculateTermInsurance(inputs: TermInsuranceInputs): TermInsuranceResult {
-  const age = Math.min(65, Math.max(18, Math.round(inputs.age)));
-  const income = Math.max(300000, inputs.annualIncome);
-  const coverUpto = Math.min(85, Math.max(age + 5, Math.round(inputs.coverageUptoAge ?? 65)));
+  const finiteOr = (value: number | undefined, fallback: number): number =>
+    typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  const age = Math.min(65, Math.max(18, Math.round(finiteOr(inputs.age, 18))));
+  const income = Math.max(300000, finiteOr(inputs.annualIncome, 300000));
+  const coverUpto = Math.min(
+    85,
+    Math.max(age + 5, Math.round(finiteOr(inputs.coverageUptoAge ?? 65, 65))),
+  );
   const tenure = coverUpto - age;
   const isSmoker = !!inputs.isSmoker;
   const gender = inputs.gender;
@@ -45,14 +50,19 @@ export function calculateTermInsurance(inputs: TermInsuranceInputs): TermInsuran
   }
 
   const baseCover = income * multiplier;
-  const liabilities = Math.max(0, inputs.existingLoansLiabilities ?? 0);
-  const existingCover = Math.max(0, inputs.existingLifeCover ?? 0);
+  const liabilities = Math.max(0, finiteOr(inputs.existingLoansLiabilities ?? 0, 0));
+  const existingCover = Math.max(0, finiteOr(inputs.existingLifeCover ?? 0, 0));
 
   // Recommended cover = (Income * Multiplier) + Debts - Existing Cover
   const rawSumAssured = Math.max(2500000, baseCover + liabilities - existingCover);
   // Round to nearest 5 Lakhs
   const recommendedCover = Math.round(rawSumAssured / 500000) * 500000;
-  const sumAssured = inputs.customSumAssured ? Math.max(1000000, inputs.customSumAssured) : recommendedCover;
+  const customSumAssured = finiteOr(inputs.customSumAssured, Number.NaN);
+  const sumAssured = Number.isFinite(customSumAssured)
+    ? customSumAssured
+      ? Math.max(1000000, customSumAssured)
+      : recommendedCover
+    : recommendedCover;
 
   const notes = [
     `Recommended life cover of ₹${(recommendedCover / 100000).toFixed(0)} Lakhs (${multiplier}x annual income + liabilities).`,
